@@ -1,0 +1,509 @@
+<!--# ZenTasks Java Application - Complete Learning Guide-->
+
+<!--## 📚 Table of Contents-->
+<!--1. [Project Overview](#project-overview)-->
+<!--2. [Architecture Explained](#architecture-explained)-->
+<!--3. [Key Concepts Summary](#key-concepts-summary)-->
+<!--4. [Project Structure](#project-structure)-->
+<!--5. [How to Build and Run](#how-to-build-and-run)-->
+<!--6. [Testing the API](#testing-the-api)-->
+<!--7. [Next Steps](#next-steps)-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🎯 Project Overview-->
+
+<!--**ZenTasks** is a task management application converted from React to Java. It helps users:-->
+<!-- - Track daily recurring tasks (exercise, meditation, etc.)-->
+<!-- - Manage one-off todos (buy groceries, call dentist)-->
+<!-- - Visualize progress with completion statistics-->
+<!-- - Build positive habits through visual feedback-->
+
+<!--### Technology Stack-->
+<!-- - **Backend**: Spring Boot 3.2 (Java 17)-->
+<!-- - **Database**: H2 (embedded, in-memory)-->
+<!-- - **Build Tool**: Maven-->
+<!-- - **Architecture**: RESTful API with layered architecture-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🏗️ Architecture Explained-->
+
+<!--### Layered Architecture Pattern-->
+
+<!--```-->
+<!--┌─────────────────────────────────────────┐-->
+<!--│         CLIENT (Browser/Mobile)         │-->
+<!--│   (Sends HTTP Requests / Receives JSON) │-->
+<!--└─────────────────┬───────────────────────┘-->
+<!--                  │-->
+<!--                  ▼-->
+<!--┌─────────────────────────────────────────┐-->
+<!--│      CONTROLLER LAYER (REST API)        │-->
+<!--│  • Handles HTTP requests/responses      │-->
+<!--│  • Validates input                      │-->
+<!--│  • Returns JSON                         │-->
+<!--│  📄 TaskController.java                 │-->
+<!--└─────────────────┬───────────────────────┘-->
+<!--                  │-->
+<!--                  ▼-->
+<!--┌─────────────────────────────────────────┐-->
+<!--│       SERVICE LAYER (Business Logic)    │-->
+<!--│  • Business rules                       │-->
+<!--│  • Transaction management               │-->
+<!--│  • Coordinates repositories             │-->
+<!--│  📄 TaskService.java                    │-->
+<!--└─────────────────┬───────────────────────┘-->
+<!--                  │-->
+<!--                  ▼-->
+<!--┌─────────────────────────────────────────┐-->
+<!--│     REPOSITORY LAYER (Data Access)      │-->
+<!--│  • Database queries                     │-->
+<!--│  • CRUD operations                      │-->
+<!--│  • Query methods                        │-->
+<!--│  📄 TaskRepository.java                 │-->
+<!--└─────────────────┬───────────────────────┘-->
+<!--                  │-->
+<!--                  ▼-->
+<!--┌─────────────────────────────────────────┐-->
+<!--│           DATABASE (H2)                 │-->
+<!--│  • Stores tasks                         │-->
+<!--│  • Embedded (no installation needed)    │-->
+<!--└─────────────────────────────────────────┘-->
+<!--```-->
+
+<!--### Why This Architecture?-->
+
+<!--1. **Separation of Concerns**: Each layer has one job-->
+<!--2. **Testability**: Can test each layer independently-->
+<!--3. **Maintainability**: Changes in one layer don't affect others-->
+<!--4. **Scalability**: Can replace layers (e.g., switch to PostgreSQL)-->
+<!--5. **Reusability**: Service layer can serve web, mobile, desktop clients-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🧠 Key Concepts Summary-->
+
+<!--### 1. **Spring Boot Magic**-->
+<!-- - **Auto-configuration**: Spring Boot configures your app based on dependencies-->
+<!-- - **Embedded Server**: No need to deploy to Tomcat separately-->
+<!-- - **Convention over Configuration**: Sensible defaults, minimal setup-->
+
+<!--### 2. **Dependency Injection (DI)**-->
+<!--```java-->
+<!--@Service-->
+<!--public class TaskService {-->
+<!--    private final TaskRepository taskRepository; // Injected by Spring-->
+
+<!--    public TaskService(TaskRepository taskRepository) {-->
+<!--        this.taskRepository = taskRepository; // Constructor injection-->
+<!--    }-->
+<!--}-->
+<!--```-->
+<!-- - Spring creates and manages objects (beans)-->
+<!-- - You don't use `new` keyword for Spring-managed classes-->
+<!-- - Dependencies are automatically "injected"-->
+
+<!--### 3. **Object-Relational Mapping (ORM)**-->
+<!--```java-->
+<!--@Entity-->
+<!--public class Task {-->
+<!--    @Id-->
+<!--    @GeneratedValue-->
+<!--    private Long id;-->
+
+<!--    private String title; // Becomes 'title' column in database-->
+<!--}-->
+<!--```-->
+<!-- - Write Java code, get SQL automatically-->
+<!-- - No manual JDBC code-->
+<!-- - Database-agnostic (switch databases easily)-->
+
+<!--### 4. **RESTful API**-->
+<!--```-->
+<!--HTTP Method  |  URL                    |  Action-->
+<!-- -&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;|-&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;|&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;-->
+<!--GET          |  /api/tasks             |  Get all tasks-->
+<!--GET          |  /api/tasks/1           |  Get task by ID-->
+<!--POST         |  /api/tasks             |  Create new task-->
+<!--PUT          |  /api/tasks/1           |  Update task-->
+<!--DELETE       |  /api/tasks/1           |  Delete task-->
+<!--PATCH        |  /api/tasks/1/complete  |  Complete task-->
+<!--```-->
+
+<!--### 5. **Data Flow**-->
+<!--```-->
+<!--Client sends JSON:-->
+<!--{-->
+<!--  "title": "Morning jog",-->
+<!--  "type": "DAILY_TASK",-->
+<!--  "taskDate": "2024-12-05"-->
+<!--}-->
+<!--             ↓-->
+<!--@RequestBody converts JSON to TaskDTO-->
+<!--             ↓-->
+<!--Service converts TaskDTO to Task entity-->
+<!--             ↓-->
+<!--Repository saves Task to database-->
+<!--             ↓-->
+<!--Service converts saved Task to TaskDTO-->
+<!--             ↓-->
+<!--@ResponseBody converts TaskDTO to JSON-->
+<!--             ↓-->
+<!--Client receives JSON response-->
+<!--```-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 📁 Project Structure-->
+
+<!--```-->
+<!--zentasks-backend/-->
+<!--├── src/-->
+<!--│   ├── main/-->
+<!--│   │   ├── java/-->
+<!--│   │   │   └── com/-->
+<!--│   │   │       └── zentasks/-->
+<!--│   │   │           ├── ZenTasksApplication.java       ← Main entry point-->
+<!--│   │   │           ├── controller/-->
+<!--│   │   │           │   └── TaskController.java        ← REST endpoints-->
+<!--│   │   │           ├── service/-->
+<!--│   │   │           │   └── TaskService.java           ← Business logic-->
+<!--│   │   │           ├── repository/-->
+<!--│   │   │           │   └── TaskRepository.java        ← Data access-->
+<!--│   │   │           ├── model/-->
+<!--│   │   │           │   └── Task.java                  ← Entity/Domain model-->
+<!--│   │   │           ├── dto/-->
+<!--│   │   │           │   ├── TaskDTO.java               ← Data transfer object-->
+<!--│   │   │           │   └── WeeklyStatsDTO.java-->
+<!--│   │   │           └── exception/-->
+<!--│   │   │               ├── ResourceNotFoundException.java-->
+<!--│   │   │               ├── ErrorResponse.java-->
+<!--│   │   │               └── GlobalExceptionHandler.java-->
+<!--│   │   └── resources/-->
+<!--│   │       └── application.properties                 ← Configuration-->
+<!--│   └── test/-->
+<!--│       └── java/-->
+<!--│           └── com/-->
+<!--│               └── zentasks/-->
+<!--│                   └── (test files)-->
+<!--├── pom.xml                                            ← Maven configuration-->
+<!--└── README.md-->
+<!--```-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🚀 How to Build and Run-->
+
+<!--### Prerequisites-->
+<!--1. **Java 17 or higher**-->
+<!--   ```bash-->
+<!--   java -version-->
+<!--   ```-->
+
+<!--2. **Maven 3.6+**-->
+<!--   ```bash-->
+<!--   mvn -version-->
+<!--   ```-->
+
+<!--### Option 1: Using Maven-->
+<!--```bash-->
+<!--# Clone or create the project-->
+<!--cd zentasks-backend-->
+
+<!--# Build the project-->
+<!--mvn clean install-->
+
+<!--# Run the application-->
+<!--mvn spring-boot:run-->
+<!--```-->
+
+<!--### Option 2: Using Executable JAR-->
+<!--```bash-->
+<!--# Build-->
+<!--mvn clean package-->
+
+<!--# Run-->
+<!--java -jar target/zentasks-backend-1.0.0.jar-->
+<!--```-->
+
+<!--### Verify It's Running-->
+<!--Open browser to:-->
+<!-- - API: http://localhost:8080/api/tasks-->
+<!-- - H2 Console: http://localhost:8080/h2-console-->
+<!--  - JDBC URL: `jdbc:h2:mem:zentasksdb`-->
+<!--  - Username: `sa`-->
+<!--  - Password: (leave blank)-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🧪 Testing the API-->
+
+<!--### Using cURL-->
+
+<!--#### 1. Get all tasks-->
+<!--```bash-->
+<!--curl http://localhost:8080/api/tasks-->
+<!--```-->
+
+<!--#### 2. Create a new task-->
+<!--```bash-->
+<!--curl -X POST http://localhost:8080/api/tasks \-->
+<!--  -H "Content-Type: application/json" \-->
+<!--  -d '{-->
+<!--    "title": "Morning jog",-->
+<!--    "description": "30 minute run",-->
+<!--    "type": "DAILY_TASK",-->
+<!--    "taskDate": "2024-12-05"-->
+<!--  }'-->
+<!--```-->
+
+<!--#### 3. Get task by ID-->
+<!--```bash-->
+<!--curl http://localhost:8080/api/tasks/1-->
+<!--```-->
+
+<!--#### 4. Complete a task-->
+<!--```bash-->
+<!--curl -X PATCH http://localhost:8080/api/tasks/1/complete-->
+<!--```-->
+
+<!--#### 5. Update a task-->
+<!--```bash-->
+<!--curl -X PUT http://localhost:8080/api/tasks/1 \-->
+<!--  -H "Content-Type: application/json" \-->
+<!--  -d '{-->
+<!--    "title": "Evening jog",-->
+<!--    "description": "45 minute run",-->
+<!--    "type": "DAILY_TASK",-->
+<!--    "taskDate": "2024-12-05"-->
+<!--  }'-->
+<!--```-->
+
+<!--#### 6. Delete a task-->
+<!--```bash-->
+<!--curl -X DELETE http://localhost:8080/api/tasks/1-->
+<!--```-->
+
+<!--#### 7. Get today's tasks-->
+<!--```bash-->
+<!--curl http://localhost:8080/api/tasks/today-->
+<!--```-->
+
+<!--#### 8. Get weekly statistics-->
+<!--```bash-->
+<!--curl http://localhost:8080/api/tasks/stats/weekly-->
+<!--```-->
+
+<!--### Using Postman-->
+<!--1. Import these endpoints into Postman-->
+<!--2. Set method (GET, POST, PUT, DELETE)-->
+<!--3. Set URL: `http://localhost:8080/api/tasks`-->
+<!--4. For POST/PUT: Add JSON body in "Body" → "raw" → "JSON"-->
+<!--5. Click "Send"-->
+
+<!--### Using JavaScript (Frontend)-->
+<!--```javascript-->
+<!--// Fetch all tasks-->
+<!--fetch('http://localhost:8080/api/tasks')-->
+<!--  .then(response => response.json())-->
+<!--  .then(data => console.log(data));-->
+
+<!--// Create a task-->
+<!--fetch('http://localhost:8080/api/tasks', {-->
+<!--  method: 'POST',-->
+<!--  headers: {-->
+<!--    'Content-Type': 'application/json',-->
+<!--  },-->
+<!--  body: JSON.stringify({-->
+<!--    title: 'Learn Spring Boot',-->
+<!--    type: 'TODO',-->
+<!--    taskDate: '2024-12-05'-->
+<!--  })-->
+<!--})-->
+<!--  .then(response => response.json())-->
+<!--  .then(data => console.log('Created:', data));-->
+<!--```-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 📖 Understanding the Code Flow-->
+
+<!--### Example: Creating a Task-->
+
+<!--1. **Client sends HTTP POST** with JSON:-->
+<!--   ```json-->
+<!--   {-->
+<!--     "title": "Morning exercise",-->
+<!--     "type": "DAILY_TASK",-->
+<!--     "taskDate": "2024-12-05"-->
+<!--   }-->
+<!--   ```-->
+
+<!--2. **Controller receives request**:-->
+<!--   ```java-->
+<!--   @PostMapping-->
+<!--   public ResponseEntity<TaskDTO> createTask(@Valid @RequestBody TaskDTO taskDTO)-->
+<!--   ```-->
+<!--   - `@RequestBody`: Converts JSON → TaskDTO-->
+<!--   - `@Valid`: Validates `@NotBlank`, `@NotNull` annotations-->
+
+<!--3. **Service processes business logic**:-->
+<!--   ```java-->
+<!--   public TaskDTO createTask(TaskDTO taskDTO) {-->
+<!--       Task task = new Task();  // Convert DTO to Entity-->
+<!--       task.setTitle(taskDTO.getTitle());-->
+<!--       task.setType(TaskType.valueOf(taskDTO.getType()));-->
+
+<!--       Task savedTask = taskRepository.save(task);  // Save to DB-->
+<!--       return convertToDTO(savedTask);  // Convert back to DTO-->
+<!--   }-->
+<!--   ```-->
+
+<!--4. **Repository saves to database**:-->
+<!--   ```java-->
+<!--   Task savedTask = taskRepository.save(task);-->
+<!--   ```-->
+<!--   - Spring Data JPA generates SQL INSERT-->
+<!--   - Database auto-generates ID-->
+<!--   - Returns saved entity with ID-->
+
+<!--5. **Response sent back to client**:-->
+<!--   ```json-->
+<!--   {-->
+<!--     "id": 1,-->
+<!--     "title": "Morning exercise",-->
+<!--     "type": "DAILY_TASK",-->
+<!--     "status": "PENDING",-->
+<!--     "taskDate": "2024-12-05",-->
+<!--     "createdAt": "2024-12-05T10:30:00"-->
+<!--   }-->
+<!--   ```-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🎓 Learning Path-->
+
+<!--### Beginner Level-->
+<!--1. ✅ Understand the layered architecture-->
+<!--2. ✅ Learn Spring Boot basics (@SpringBootApplication, @RestController)-->
+<!--3. ✅ Understand JPA entities (@Entity, @Id)-->
+<!--4. ✅ Learn repository pattern (JpaRepository)-->
+<!--5. ✅ Test the API with cURL/Postman-->
+
+<!--### Intermediate Level-->
+<!--1. 🔄 Add authentication (Spring Security)-->
+<!--2. 🔄 Create custom query methods-->
+<!--3. 🔄 Add pagination and sorting-->
+<!--4. 🔄 Write unit tests (JUnit 5, Mockito)-->
+<!--5. 🔄 Add input validation rules-->
+
+<!--### Advanced Level-->
+<!--1. 🔄 Add caching (Redis)-->
+<!--2. 🔄 Implement file uploads-->
+<!--3. 🔄 Add WebSocket for real-time updates-->
+<!--4. 🔄 Deploy to cloud (AWS, Azure, GCP)-->
+<!--5. 🔄 Add monitoring (Spring Actuator, Prometheus)-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🔧 Next Steps-->
+
+<!--### 1. **Add More Features**-->
+<!-- - User authentication and authorization-->
+<!-- - Task categories and tags-->
+<!-- - Task reminders and notifications-->
+<!-- - Recurring task templates-->
+<!-- - Task sharing and collaboration-->
+
+<!--### 2. **Improve the Application**-->
+<!-- - Add unit tests for all layers-->
+<!-- - Add integration tests for API endpoints-->
+<!-- - Implement proper error handling-->
+<!-- - Add API documentation (Swagger/OpenAPI)-->
+<!-- - Add request/response logging-->
+
+<!--### 3. **Build a Frontend**-->
+<!--You can build a frontend using:-->
+<!-- - **React**: Modern, component-based-->
+<!-- - **Angular**: Full-featured framework-->
+<!-- - **Vue.js**: Progressive framework-->
+<!-- - **JavaFX**: Desktop application-->
+<!-- - **Thymeleaf**: Server-side rendering with Spring-->
+
+<!--### 4. **Switch to Production Database**-->
+<!--Replace H2 with PostgreSQL:-->
+<!--```properties-->
+<!--spring.datasource.url=jdbc:postgresql://localhost:5432/zentasksdb-->
+<!--spring.datasource.username=postgres-->
+<!--spring.datasource.password=yourpassword-->
+<!--spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect-->
+<!--```-->
+
+<!--### 5. **Deploy the Application**-->
+<!-- - **Docker**: Containerize the application-->
+<!-- - **Kubernetes**: Orchestrate containers-->
+<!-- - **Cloud**: Deploy to AWS, Azure, or Google Cloud-->
+<!-- - **Heroku**: Simple PaaS deployment-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🐛 Common Issues and Solutions-->
+
+<!--### Issue 1: Port 8080 already in use-->
+<!--**Solution**: Change port in `application.properties`:-->
+<!--```properties-->
+<!--server.port=9090-->
+<!--```-->
+
+<!--### Issue 2: "Cannot resolve symbol 'lombok'"-->
+<!--**Solution**:-->
+<!--1. Install Lombok plugin in your IDE-->
+<!--2. Enable annotation processing-->
+
+<!--### Issue 3: H2 Console not accessible-->
+<!--**Solution**: Check `application.properties`:-->
+<!--```properties-->
+<!--spring.h2.console.enabled=true-->
+<!--```-->
+
+<!--### Issue 4: Validation not working-->
+<!--**Solution**: Add dependency:-->
+<!--```xml-->
+<!--<dependency>-->
+<!--    <groupId>org.springframework.boot</groupId>-->
+<!--    <artifactId>spring-boot-starter-validation</artifactId>-->
+<!--</dependency>-->
+<!--```-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 📚 Additional Resources-->
+
+<!--### Documentation-->
+<!-- - [Spring Boot Reference](https://docs.spring.io/spring-boot/docs/current/reference/html/)-->
+<!-- - [Spring Data JPA](https://docs.spring.io/spring-data/jpa/docs/current/reference/html/)-->
+<!-- - [RESTful Web Services](https://spring.io/guides/gs/rest-service/)-->
+
+<!--### Tutorials-->
+<!-- - [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/)-->
+<!-- - [Accessing Data with JPA](https://spring.io/guides/gs/accessing-data-jpa/)-->
+<!-- - [Baeldung Spring Tutorials](https://www.baeldung.com/spring-tutorial)-->
+
+<!--### Books-->
+<!-- - "Spring in Action" by Craig Walls-->
+<!-- - "Spring Boot: Up and Running" by Mark Heckler-->
+<!-- - "Java Persistence with Hibernate" by Christian Bauer-->
+
+<!-- -&#45;&#45;-->
+
+<!--## 🎉 Congratulations!-->
+
+<!--You now have a fully functional Java Spring Boot application that:-->
+<!-- - ✅ Provides a RESTful API-->
+<!-- - ✅ Persists data to a database-->
+<!-- - ✅ Validates input-->
+<!-- - ✅ Handles errors gracefully-->
+<!-- - ✅ Follows industry best practices-->
+
+<!--Keep learning, keep building! 🚀-->

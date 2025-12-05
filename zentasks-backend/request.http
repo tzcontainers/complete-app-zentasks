@@ -1,0 +1,14 @@
+GET http://localhost:8080/api/tasks
+
+###
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread",
+  "type": "TODO",
+  "status": "PENDING",
+  "taskDate": "2025-12-05"
+}
+

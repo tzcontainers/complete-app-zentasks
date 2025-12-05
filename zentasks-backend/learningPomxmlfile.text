@@ -1,0 +1,214 @@
+
+<!--&lt;!&ndash; ================================================================= &ndash;&gt;-->
+<!--&lt;!&ndash; pom.xml - Maven Project Configuration &ndash;&gt;-->
+<!--&lt;!&ndash; This file defines dependencies and build configuration &ndash;&gt;-->
+<!--&lt;!&ndash; ================================================================= &ndash;&gt;-->
+
+<!--<?xml version="1.0" encoding="UTF-8"?>-->
+<!--<project xmlns="http://maven.apache.org/POM/4.0.0"-->
+<!--         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"-->
+<!--         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 -->
+<!--         https://maven.apache.org/xsd/maven-4.0.0.xsd">-->
+<!--    <modelVersion>4.0.0</modelVersion>-->
+
+<!--    &lt;!&ndash; -->
+<!--        CONCEPT 51: Maven Coordinates-->
+<!--        -->
+<!--        GAV (GroupId, ArtifactId, Version) uniquely identifies this project-->
+<!--        - groupId: Usually reversed domain name (com.company)-->
+<!--        - artifactId: Project name-->
+<!--        - version: Project version-->
+<!--    &ndash;&gt;-->
+<!--    <groupId>com.zentasks</groupId>-->
+<!--    <artifactId>zentasks-backend</artifactId>-->
+<!--    <version>1.0.0</version>-->
+<!--    <packaging>jar</packaging>-->
+
+<!--    <name>ZenTasks Backend</name>-->
+<!--    <description>Task management application backend with Spring Boot</description>-->
+
+<!--    &lt;!&ndash; -->
+<!--        CONCEPT 52: Spring Boot Parent POM-->
+<!--        -->
+<!--        Inherits from Spring Boot's parent POM which provides:-->
+<!--        - Dependency management (versions for all Spring dependencies)-->
+<!--        - Default plugin configuration-->
+<!--        - Maven profiles for different environments-->
+<!--    &ndash;&gt;-->
+<!--    <parent>-->
+<!--        <groupId>org.springframework.boot</groupId>-->
+<!--        <artifactId>spring-boot-starter-parent</artifactId>-->
+<!--        <version>3.2.0</version>-->
+<!--        <relativePath/>-->
+<!--    </parent>-->
+
+<!--    &lt;!&ndash; Java Version &ndash;&gt;-->
+<!--    <properties>-->
+<!--        <java.version>17</java.version>-->
+<!--    </properties>-->
+
+<!--    &lt;!&ndash; -->
+<!--        CONCEPT 53: Dependencies-->
+<!--        -->
+<!--        Spring Boot "Starters" are curated sets of dependencies-->
+<!--        Each starter brings everything needed for a specific feature-->
+<!--    &ndash;&gt;-->
+<!--    <dependencies>-->
+
+<!--        &lt;!&ndash; -->
+<!--            Spring Boot Starter Web-->
+<!--            Includes: Spring MVC, Tomcat (embedded server), Jackson (JSON)-->
+<!--            For building REST APIs-->
+<!--        &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.springframework.boot</groupId>-->
+<!--            <artifactId>spring-boot-starter-web</artifactId>-->
+<!--        </dependency>-->
+
+<!--        &lt;!&ndash; -->
+<!--            Spring Boot Starter Data JPA-->
+<!--            Includes: Spring Data JPA, Hibernate, JDBC-->
+<!--            For database access with ORM-->
+<!--        &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.springframework.boot</groupId>-->
+<!--            <artifactId>spring-boot-starter-data-jpa</artifactId>-->
+<!--        </dependency>-->
+
+<!--        &lt;!&ndash; -->
+<!--            Spring Boot Starter Validation-->
+<!--            Includes: Hibernate Validator-->
+<!--            For @Valid, @NotNull, @NotBlank annotations-->
+<!--        &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.springframework.boot</groupId>-->
+<!--            <artifactId>spring-boot-starter-validation</artifactId>-->
+<!--        </dependency>-->
+
+<!--        &lt;!&ndash; -->
+<!--            H2 Database-->
+<!--            Embedded database for development-->
+<!--            No installation needed, runs in memory or as file-->
+<!--        &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>com.h2database</groupId>-->
+<!--            <artifactId>h2</artifactId>-->
+<!--            <scope>runtime</scope>-->
+<!--        </dependency>-->
+
+<!--        &lt;!&ndash; -->
+<!--            CONCEPT 54: Lombok-->
+<!--            -->
+<!--            Reduces boilerplate code with annotations:-->
+<!--            @Data, @NoArgsConstructor, @AllArgsConstructor, @Slf4j-->
+<!--            -->
+<!--            Works at compile time (annotation processing)-->
+<!--            No runtime overhead-->
+<!--        &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.projectlombok</groupId>-->
+<!--            <artifactId>lombok</artifactId>-->
+<!--            <optional>true</optional>-->
+<!--        </dependency>-->
+
+<!--        &lt;!&ndash; -->
+<!--            Spring Boot Starter Test-->
+<!--            Includes: JUnit 5, Mockito, AssertJ, Hamcrest-->
+<!--            For unit and integration testing-->
+<!--        &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.springframework.boot</groupId>-->
+<!--            <artifactId>spring-boot-starter-test</artifactId>-->
+<!--            <scope>test</scope>-->
+<!--        </dependency>-->
+
+<!--        &lt;!&ndash; -->
+<!--            PostgreSQL Driver (for production)-->
+<!--            Uncomment when using PostgreSQL-->
+<!--        &ndash;&gt;-->
+<!--        &lt;!&ndash;-->
+<!--        <dependency>-->
+<!--            <groupId>org.postgresql</groupId>-->
+<!--            <artifactId>postgresql</artifactId>-->
+<!--            <scope>runtime</scope>-->
+<!--        </dependency>-->
+<!--        &ndash;&gt;-->
+<!--    </dependencies>-->
+
+<!--    &lt;!&ndash; -->
+<!--        CONCEPT 55: Build Configuration-->
+<!--        -->
+<!--        Spring Boot Maven Plugin creates executable JAR-->
+<!--        Includes all dependencies in one file (fat JAR)-->
+<!--        Can be run with: java -jar zentasks-backend-1.0.0.jar-->
+<!--    &ndash;&gt;-->
+<!--    <build>-->
+<!--        <plugins>-->
+<!--            <plugin>-->
+<!--                <groupId>org.springframework.boot</groupId>-->
+<!--                <artifactId>spring-boot-maven-plugin</artifactId>-->
+<!--                <configuration>-->
+<!--                    <excludes>-->
+<!--                        <exclude>-->
+<!--                            <groupId>org.projectlombok</groupId>-->
+<!--                            <artifactId>lombok</artifactId>-->
+<!--                        </exclude>-->
+<!--                    </excludes>-->
+<!--                </configuration>-->
+<!--            </plugin>-->
+<!--        </plugins>-->
+<!--    </build>-->
+<!--</project>-->
+
+<!--        &lt;!&ndash; -->
+<!--            BUILDING AND RUNNING THE APPLICATION-->
+<!--            -->
+<!--            1. Build the project:-->
+<!--               mvn clean install-->
+<!--            -->
+<!--            2. Run the application:-->
+<!--               mvn spring-boot:run-->
+<!--               -->
+<!--               OR-->
+<!--               -->
+<!--               java -jar target/zentasks-backend-1.0.0.jar-->
+<!--            -->
+<!--            3. Access the application:-->
+<!--               - API: http://localhost:8080/api/tasks-->
+<!--               - H2 Console: http://localhost:8080/h2-console-->
+<!--                 (Use JDBC URL: jdbc:h2:mem:zentasksdb)-->
+<!--            -->
+<!--            4. Test an endpoint:-->
+<!--               curl http://localhost:8080/api/tasks-->
+<!--        &ndash;&gt;-->
+
+<!--        &lt;!&ndash; -->
+<!--            KEY LEARNING POINTS:-->
+<!--            -->
+<!--            1. EXTERNALIZED CONFIGURATION:-->
+<!--               - application.properties for settings-->
+<!--               - Environment-specific configs (dev/test/prod)-->
+<!--               - Can override with: -Dserver.port=9090-->
+<!--            -->
+<!--            2. CONVENTION OVER CONFIGURATION:-->
+<!--               - Spring Boot auto-configures based on dependencies-->
+<!--               - Add spring-boot-starter-web → Web server configured-->
+<!--               - Add H2 → Database configured-->
+<!--            -->
+<!--            3. DEPENDENCY MANAGEMENT:-->
+<!--               - Maven/Gradle handle dependencies-->
+<!--               - Transitive dependencies resolved automatically-->
+<!--               - Version conflicts resolved by Spring Boot BOM-->
+<!--            -->
+<!--            4. SPRING BOOT STARTERS:-->
+<!--               - Curated dependency sets-->
+<!--               - spring-boot-starter-web: REST API-->
+<!--               - spring-boot-starter-data-jpa: Database-->
+<!--               - spring-boot-starter-security: Authentication-->
+<!--               - spring-boot-starter-actuator: Monitoring-->
+<!--            -->
+<!--            5. PROFILES:-->
+<!--               - application-dev.properties for development-->
+<!--               - application-prod.properties for production-->
+<!--               - Activate with: -Dspring.profiles.active=prod-->
+<!--        &ndash;&gt;-->
